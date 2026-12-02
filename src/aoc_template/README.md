@@ -6,6 +6,7 @@ solvers whenever a file in it is saved.
 ```sh
 uv run src/aoc_template/main.py              # today (December only)
 uv run src/aoc_template/main.py 2024 5       # a specific puzzle
+uv run src/aoc_template/main.py --fetch-missing  # inputs for all workspaces, i.e. after a fresh clone
 ```
 
 Before the puzzle is released, it waits until 06:00 Europe/Oslo. A new workspace gets

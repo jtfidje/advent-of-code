@@ -7,6 +7,7 @@ import subprocess
 import time
 from collections.abc import Generator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -19,6 +20,7 @@ from aoc_template.config import settings
 
 AOC_TZ = ZoneInfo("Europe/Oslo")
 FIRST_YEAR = 2015
+PUZZLES_PATH = settings.project_root / "puzzles"
 
 
 class AocError(Exception):
@@ -28,6 +30,63 @@ class AocError(Exception):
 def puzzle_count(year: int) -> int:
     """Number of puzzles in a given AoC year (12 from 2025 onwards)"""
     return 12 if year >= 2025 else 25
+
+
+@dataclass(frozen=True, order=True)
+class Puzzle:
+    """A puzzle and the paths of its workspace in this repo"""
+
+    year: int
+    day: int
+
+    @classmethod
+    def from_path(cls, path: Path) -> Puzzle | None:
+        """The puzzle for a workspace folder named like aoc-2024-05, if it is one"""
+        match = re.fullmatch(r"aoc-(\d{4})-(\d{2})", path.name)
+        return cls(int(match[1]), int(match[2])) if match else None
+
+    @classmethod
+    def all(cls) -> list[Puzzle]:
+        """Every puzzle with a workspace in the repo, oldest first"""
+        found = (
+            cls.from_path(path)
+            for path in PUZZLES_PATH.iterdir()
+            if (path / "pyproject.toml").exists()
+        )
+        return sorted(puzzle for puzzle in found if puzzle is not None)
+
+    @property
+    def name(self) -> str:
+        """The workspace folder and uv package name, i.e. aoc-2024-05"""
+        return f"aoc-{self.year}-{self.day:02d}"
+
+    @property
+    def url(self) -> str:
+        return f"https://adventofcode.com/{self.year}/day/{self.day}"
+
+    @property
+    def project_path(self) -> Path:
+        return PUZZLES_PATH / self.name
+
+    @property
+    def src_path(self) -> Path:
+        return self.project_path / "src" / self.name.replace("-", "_")
+
+    @property
+    def input_path(self) -> Path:
+        return self.project_path / "data" / "input.txt"
+
+    @property
+    def readme_path(self) -> Path:
+        return self.project_path / "README.rst"
+
+
+@dataclass(frozen=True)
+class Arguments:
+    """Parsed command line: either a puzzle to work on, or a repo-wide action"""
+
+    puzzle: Puzzle | None
+    fetch_missing: bool = False
 
 
 def block_execution(year: int, day: int):
@@ -60,7 +119,7 @@ def block_execution(year: int, day: int):
     print()
 
 
-def parse_arguments(argv: list[str] | None = None) -> tuple[int, int]:
+def parse_arguments(argv: list[str] | None = None) -> Arguments:
     """Parse puzzle year and day, defaulting to today (day only in December)
 
     Raises:
@@ -71,14 +130,24 @@ def parse_arguments(argv: list[str] | None = None) -> tuple[int, int]:
         description="Set up and watch an Advent of Code puzzle workspace"
     )
     parser.add_argument(
-        "year", type=int, nargs="?", default=now.year, help="AoC year (i.e.: 2024)"
+        "year", type=int, nargs="?", help="AoC year (i.e.: 2024). Defaults to now"
     )
     parser.add_argument(
         "day", type=int, nargs="?", help="AoC day (i.e.: 2). Defaults to today"
     )
+    parser.add_argument(
+        "--fetch-missing",
+        action="store_true",
+        help="download the input of every puzzle workspace that lacks one, then exit",
+    )
     args = parser.parse_args(argv)
 
-    year: int = args.year
+    if args.fetch_missing:
+        if args.year is not None:
+            parser.error("--fetch-missing applies to all puzzles, not a year or day")
+        return Arguments(puzzle=None, fetch_missing=True)
+
+    year: int = args.year if args.year is not None else now.year
     if args.day is not None:
         day: int = args.day
     elif now.month == 12:
@@ -94,7 +163,7 @@ def parse_arguments(argv: list[str] | None = None) -> tuple[int, int]:
             f"day must be between 1 and {puzzle_count(year)} for {year}, got {day}"
         )
 
-    return year, day
+    return Arguments(puzzle=Puzzle(year, day))
 
 
 @contextmanager

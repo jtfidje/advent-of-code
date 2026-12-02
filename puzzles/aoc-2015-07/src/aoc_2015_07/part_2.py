@@ -6,7 +6,6 @@ from pathlib import Path
 from advent_of_code import utils
 from aoc_2015_07 import DATA_PATH
 
-
 OP_MAP = {
     "AND": lambda x, y: x & y,
     "OR": lambda x, y: x | y,

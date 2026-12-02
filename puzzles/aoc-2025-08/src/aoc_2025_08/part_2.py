@@ -1,7 +1,7 @@
 # flake8: noqa: F401
 import math
-from typing import Self
 from pathlib import Path
+from typing import Self
 
 from advent_of_code import utils
 from aoc_2025_08 import DATA_PATH

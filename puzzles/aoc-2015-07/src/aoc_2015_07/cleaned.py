@@ -1,6 +1,6 @@
 import re
-from pathlib import Path
 from dataclasses import dataclass
+from pathlib import Path
 
 from advent_of_code.utils import read_lines
 from aoc_2015_07 import DATA_PATH

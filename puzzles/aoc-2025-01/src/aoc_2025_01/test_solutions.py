@@ -1,5 +1,3 @@
-import pytest
-
 from aoc_2025_01 import DATA_PATH, cleaned, part_1, part_2
 
 # ------------------------------

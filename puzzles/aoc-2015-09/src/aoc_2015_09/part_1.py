@@ -1,7 +1,7 @@
 # flake8: noqa: F401
 import math
-from collections import defaultdict
 import re
+from collections import defaultdict
 from pathlib import Path
 from typing import Self
 

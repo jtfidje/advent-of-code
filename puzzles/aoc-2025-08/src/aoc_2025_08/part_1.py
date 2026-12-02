@@ -1,10 +1,10 @@
 # flake8: noqa: F401
 import math
-from functools import reduce
-from uuid import uuid4
 from dataclasses import dataclass, field
+from functools import reduce
 from pathlib import Path
-from typing import Self, Any
+from typing import Any, Self
+from uuid import uuid4
 
 from scipy.spatial import KDTree
 

@@ -1,7 +1,6 @@
 # flake8: noqa: F401
 import json
 import re
-
 from pathlib import Path
 from typing import TypeGuard
 

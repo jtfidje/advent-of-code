@@ -1,6 +1,6 @@
 # flake8: noqa: F401
-from functools import reduce
 import re
+from functools import reduce
 from pathlib import Path
 
 from advent_of_code import utils

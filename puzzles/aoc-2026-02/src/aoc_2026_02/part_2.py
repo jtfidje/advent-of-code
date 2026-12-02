@@ -1,8 +1,8 @@
 # flake8: noqa: F401
 
-from pathlib import Path
 from collections import defaultdict
 from dataclasses import dataclass
+from pathlib import Path
 from typing import cast
 
 from advent_of_code import utils

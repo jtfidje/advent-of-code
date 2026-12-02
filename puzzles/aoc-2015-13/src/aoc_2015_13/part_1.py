@@ -1,6 +1,6 @@
 # flake8: noqa: F401
-import re
 import itertools
+import re
 from collections import defaultdict
 from pathlib import Path
 

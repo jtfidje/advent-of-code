@@ -1,7 +1,7 @@
 # flake8: noqa: F401
 import re
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 from advent_of_code import utils
 from aoc_2015_06 import DATA_PATH

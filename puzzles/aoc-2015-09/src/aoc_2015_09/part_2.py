@@ -7,7 +7,6 @@ from pathlib import Path
 from advent_of_code import utils
 from aoc_2015_09 import DATA_PATH
 
-
 distance_map: dict[str, dict[str, int]]
 
 

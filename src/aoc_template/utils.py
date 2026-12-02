@@ -87,6 +87,7 @@ class Arguments:
 
     puzzle: Puzzle | None
     fetch_missing: bool = False
+    submit: int | None = None
 
 
 def block_execution(year: int, day: int):
@@ -135,10 +136,18 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
     parser.add_argument(
         "day", type=int, nargs="?", help="AoC day (i.e.: 2). Defaults to today"
     )
-    parser.add_argument(
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument(
         "--fetch-missing",
         action="store_true",
         help="download the input of every puzzle workspace that lacks one, then exit",
+    )
+    actions.add_argument(
+        "--submit",
+        type=int,
+        choices=[1, 2],
+        metavar="PART",
+        help="solve PART (1 or 2) on the real input and submit the answer, then exit",
     )
     args = parser.parse_args(argv)
 
@@ -163,7 +172,7 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
             f"day must be between 1 and {puzzle_count(year)} for {year}, got {day}"
         )
 
-    return Arguments(puzzle=Puzzle(year, day))
+    return Arguments(puzzle=Puzzle(year, day), submit=args.submit)
 
 
 @contextmanager
@@ -188,20 +197,18 @@ def get_aoc_session() -> Generator[Session, None, None]:
         session.close()
 
 
-def _get(session: Session, url: str, what: str) -> str:
+def _request(session: Session, method: str, url: str, what: str, **kwargs) -> str:
     try:
-        response = session.get(url, timeout=10)
+        response = session.request(method, url, timeout=10, **kwargs)
     except RequestException as err:
-        raise AocError(f"Failed to fetch {what}: {err}") from err
+        raise AocError(f"Failed to {what}: {err}") from err
 
     if response.status_code == 400:
-        raise AocError(
-            f"Failed to fetch {what}: AoC rejected the session cookie (expired?)"
-        )
+        raise AocError(f"Failed to {what}: AoC rejected the session cookie (expired?)")
     if response.status_code == 404:
-        raise AocError(f"Failed to fetch {what}: not found (not released yet?)")
+        raise AocError(f"Failed to {what}: not found (not released yet?)")
     if not response.ok:
-        raise AocError(f"Failed to fetch {what}: HTTP {response.status_code}")
+        raise AocError(f"Failed to {what}: HTTP {response.status_code}")
 
     return response.text
 
@@ -212,7 +219,7 @@ def fetch_puzzle_input(puzzle_url: str, session: Session) -> str:
     Raises:
         AocError: If the request fails
     """
-    return _get(session, f"{puzzle_url}/input", "puzzle input")
+    return _request(session, "GET", f"{puzzle_url}/input", "fetch puzzle input")
 
 
 def fetch_puzzle_title(puzzle_url: str, session: Session) -> str:
@@ -221,13 +228,28 @@ def fetch_puzzle_title(puzzle_url: str, session: Session) -> str:
     Raises:
         AocError: If the request fails or no title is found on the page
     """
-    page = _get(session, puzzle_url, "puzzle title")
+    page = _request(session, "GET", puzzle_url, "fetch puzzle title")
 
     res = re.search(r"(--- Day \d+: .* ---)", page)
     if res is None:
         raise AocError("Failed to parse puzzle title")
 
     return html.unescape(res[1])
+
+
+def submit_answer(puzzle_url: str, part: int, answer: str, session: Session) -> str:
+    """Post an answer for a part and return AoC's response page
+
+    Raises:
+        AocError: If the request fails
+    """
+    return _request(
+        session,
+        "POST",
+        f"{puzzle_url}/answer",
+        "submit answer",
+        data={"level": part, "answer": answer},
+    )
 
 
 def start_vscode(project_path: Path, src_path: Path):

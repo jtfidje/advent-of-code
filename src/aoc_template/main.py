@@ -6,7 +6,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from aoc_template import utils
+from aoc_template import submit, utils
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates"
 FETCH_DELAY = 3
@@ -137,6 +137,10 @@ def main() -> int:
             return 0
 
         assert args.puzzle is not None
+        if args.submit is not None:
+            submit.submit(args.puzzle, args.submit)
+            return 0
+
         # Wait until 06:00:00 Europe/Oslo time
         utils.block_execution(args.puzzle.year, args.puzzle.day)
         setup_and_watch(args.puzzle)

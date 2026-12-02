@@ -40,5 +40,8 @@ testpaths = ["tests", "puzzles"]
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E4", "E5", "E7", "E9", "F"]
+select = ["E4", "E5", "E7", "E9", "F", "I"]
 unfixable = ["F401", "F841"]
+
+[tool.ty.src]
+exclude = ["src/aoc_template/templates"]

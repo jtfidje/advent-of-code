@@ -1,4 +1,7 @@
-.PHONY: clean lint format
+.PHONY: clean lint format sync
+
+sync:
+	uv sync --all-packages
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +

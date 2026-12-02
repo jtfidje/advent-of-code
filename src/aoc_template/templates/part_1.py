@@ -8,9 +8,10 @@ from advent_of_code import utils
 
 
 def solve(path: str | Path):
-    data = utils.read_lines(path)
+    data = utils.read_lines(path)  # noqa: F841
 
 
 if __name__ == "__main__":
     answer = solve(DATA_PATH / "input.txt")
-    print(f"Problem 1: {answer}")
+    if answer is not None:
+        print(f"Problem 1: {answer}")

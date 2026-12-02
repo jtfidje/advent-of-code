@@ -1,6 +1,6 @@
-**************************
+{rule}
 {title}
-**************************
+{rule}
 `<https://adventofcode.com/{year}/day/{day}>`_
 
 

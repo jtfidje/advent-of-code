@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import sys
 import time
@@ -8,86 +9,118 @@ from loguru import logger
 from aoc_template import utils
 from aoc_template.config import settings
 
-try:
-    year, day = utils.parse_arguments()
-except ValueError:
-    sys.exit(1)
+TEMPLATE_PATH = Path(__file__).resolve().parent / "templates"
 
-try:
-    # Wait until 06:00:00 Europe/Oslo time
-    utils.block_execution(int(year), int(day))
-except KeyboardInterrupt:
-    logger.info("Exiting... ")
-    sys.exit(0)
 
-# Setup URLs and Paths
-aoc_base_url = f"https://adventofcode.com/{year}/day/{int(day)}"
-project_path = Path(settings.project_root, "puzzles", f"aoc-{year}-{day}")
-dest_src_path = Path(project_path, "src", f"aoc_{year}_{day}")
-
-if not project_path.exists():
+def scaffold_workspace(project_path: Path, src_path: Path):
+    """Create the puzzle's uv package and fill it with the template files"""
     logger.info(f"Creating puzzle workspace at {project_path}")
-    subprocess.run(f"uv init --no-readme --lib {project_path}", shell=True)
-
-    # Remove auto-generated files that we don't need or want
-    subprocess.run(f"rm {dest_src_path}/py.typed", shell=True)
-
-    # Copy template files
-    logger.info("Copying template files")
-    template_path = Path(settings.project_root, "src/aoc_template/templates")
-
-    # Copy Python files
     subprocess.run(
-        f"cp {template_path}/*.py {dest_src_path}/.",
-        shell=True,
+        ["uv", "init", "--no-readme", "--lib", "--vcs", "none", project_path],
+        check=True,
     )
 
-    # Copy README
-    subprocess.run(f"cp {template_path}/README.rst {project_path}/.", shell=True)
+    # Remove auto-generated files that we don't need or want
+    (src_path / "py.typed").unlink(missing_ok=True)
 
-    # Inject package name into absolute import placeholder
-    for py_file in dest_src_path.glob("*.py"):
-        with open(py_file, "r+") as f:
-            data = f.read()
-            f.seek(0)
-            f.write(data.replace("__PKG__", f"aoc_{year}_{day}"))
+    # Declare the shared utils package the templates import
+    subprocess.run(
+        ["uv", "add", "--package", project_path.name, "advent-of-code"], check=True
+    )
+
+    # Copy template files, injecting the package name into absolute imports
+    logger.info("Copying template files")
+    for template in TEMPLATE_PATH.glob("*.py"):
+        source = template.read_text().replace("__PKG__", src_path.name)
+        (src_path / template.name).write_text(source)
 
     # Run linter to fix import ordering
-    subprocess.run(f"uv run ruff check {dest_src_path} --select I --fix", shell=True)
+    subprocess.run(
+        ["uv", "run", "ruff", "check", src_path, "--select", "I", "--fix", "--quiet"],
+        check=True,
+    )
 
-    # Fetch puzzle input and title
-    logger.info("Fetching puzzle input and title")
-    with utils.get_aoc_session() as session:
-        puzzle_input = utils.fetch_puzzle_input(aoc_base_url, session)
-        time.sleep(0.3)  # Be nice to the server?
-        puzzle_title = utils.fetch_puzzle_title(aoc_base_url, session)
 
-    # Write puzzle input to file
-    logger.info("Writing puzzle input to file")
-    data_path = project_path / "data"
-    data_path.mkdir(exist_ok=True)
-    with open(data_path / "input.txt", "w") as f:
-        f.write(puzzle_input)
-
-    # Replace placeholder vars in README.md
-    logger.info("Replacing placeholder vars in README.md")
-    with open(project_path / "README.rst", "r+") as f:
-        readme = f.read().format(
-            title=puzzle_title,
+def write_readme(readme_path: Path, title: str, year: int, day: int):
+    """Render the README template with the puzzle's title and URL"""
+    template = (TEMPLATE_PATH / "README.rst").read_text()
+    readme_path.write_text(
+        template.format(
+            # RST requires the over/underline to be at least as long as the title
+            rule="*" * len(title),
+            title=title,
             year=year,
             day=day,
         )
-        f.seek(0)
-        f.write(readme)
+    )
 
-    # Start VSCode
-    logger.info("Starting VSCode")
-    utils.start_vscode(project_path)
 
-# Start watcher
-logger.info("Starting watcher!")
-try:
-    utils.start_watcher(dest_src_path)
-except KeyboardInterrupt:
-    logger.info("Exiting...")
-    sys.exit(0)
+def main() -> int:
+    year, day = utils.parse_arguments()
+
+    try:
+        # Wait until 06:00:00 Europe/Oslo time
+        utils.block_execution(year, day)
+    except KeyboardInterrupt:
+        logger.info("Exiting...")
+        return 0
+
+    # Setup URLs and Paths
+    aoc_base_url = f"https://adventofcode.com/{year}/day/{day}"
+    project_path = Path(settings.project_root, "puzzles", f"aoc-{year}-{day:02d}")
+    src_path = project_path / "src" / f"aoc_{year}_{day:02d}"
+    input_path = project_path / "data" / "input.txt"
+    readme_path = project_path / "README.rst"
+
+    # Every step checks its own output, so a run that failed halfway is completed
+    # by the next one instead of being skipped because the folder exists.
+    is_new = not project_path.exists()
+
+    try:
+        # Fetch everything before touching disk, so a failed request (expired
+        # cookie, early start, network) leaves nothing half-created behind.
+        puzzle_input = puzzle_title = None
+        if not input_path.exists() or not readme_path.exists():
+            logger.info("Fetching puzzle input and title")
+            with utils.get_aoc_session() as session:
+                if not input_path.exists():
+                    puzzle_input = utils.fetch_puzzle_input(aoc_base_url, session)
+                    time.sleep(0.3)  # Be nice to the server
+                if not readme_path.exists():
+                    puzzle_title = utils.fetch_puzzle_title(aoc_base_url, session)
+
+        if is_new:
+            try:
+                scaffold_workspace(project_path, src_path)
+            except BaseException:
+                # Only ever removes a folder this run created
+                logger.error(f"Setup failed, removing {project_path}")
+                shutil.rmtree(project_path, ignore_errors=True)
+                raise
+
+        if puzzle_input is not None:
+            logger.info("Writing puzzle input to file")
+            input_path.parent.mkdir(exist_ok=True)
+            input_path.write_text(puzzle_input)
+
+        if puzzle_title is not None:
+            logger.info("Writing README")
+            write_readme(readme_path, puzzle_title, year, day)
+
+        if is_new:
+            logger.info("Starting VSCode")
+            utils.start_vscode(project_path, src_path)
+
+        logger.info("Starting watcher!")
+        utils.start_watcher(project_path, src_path)
+    except (utils.AocError, subprocess.CalledProcessError) as err:
+        logger.error(err)
+        return 1
+    except KeyboardInterrupt:
+        logger.info("Exiting...")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

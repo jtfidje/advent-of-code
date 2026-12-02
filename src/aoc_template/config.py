@@ -1,18 +1,18 @@
 from pathlib import Path
 
-from pydantic import computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
     aoc_session: str = ""
+    aoc_user_agent: str = "aoc_template (personal puzzle workspace setup script)"
+    model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env")
 
-    model_config = SettingsConfigDict(env_file=".env")
-
-    @computed_field
     @property
     def project_root(self) -> Path:
-        return Path(__file__).resolve().parent.parent.parent
+        return PROJECT_ROOT
 
 
-settings = Settings()  # type: ignore
+settings = Settings()

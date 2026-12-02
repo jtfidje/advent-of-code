@@ -7,12 +7,12 @@ from advent_of_code import utils
 
 @utils.performance_timer
 def solve_1(path: Path):
-    data = utils.read_lines(path)
+    data = utils.read_lines(path)  # noqa: F841
 
 
 @utils.performance_timer
 def solve_2(path: Path):
-    data = utils.read_lines(path)
+    data = utils.read_lines(path)  # noqa: F841
 
 
 if __name__ == "__main__":

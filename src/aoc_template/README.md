@@ -1,0 +1,26 @@
+# aoc_template
+
+Creates a puzzle workspace under `puzzles/aoc-YYYY-DD`, then re-runs its tests and
+solvers whenever a file in it is saved.
+
+```sh
+uv run src/aoc_template/main.py              # today (December only)
+uv run src/aoc_template/main.py 2024 5       # a specific puzzle
+```
+
+Before the puzzle is released, it waits until 06:00 Europe/Oslo. A new workspace gets
+the puzzle input, a README with the title, the files from `templates/` (with
+`__PKG__` replaced by the package name), and is opened in VSCode. Running it for a
+workspace that exists only fills in anything missing and starts the watcher.
+
+## Setup
+
+Put your session cookie in `.env` at the repo root:
+
+```sh
+AOC_SESSION=...
+# Optional: identify yourself to AoC, as it asks automated tools to
+AOC_USER_AGENT="aoc_template (contact: you@example.com)"
+```
+
+The watcher requires `inotifywait` (from `inotify-tools`).

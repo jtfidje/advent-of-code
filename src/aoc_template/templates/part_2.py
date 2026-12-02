@@ -8,7 +8,7 @@ from advent_of_code import utils
 
 
 def solve(path: str | Path):
-    data = utils.read_lines(path)
+    data = utils.read_lines(path)  # noqa: F841
 
 
 if __name__ == "__main__":

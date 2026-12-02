@@ -40,11 +40,7 @@ name = "advent-of-code"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "loguru" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "requests" },
-    { name = "rich" },
+    { name = "aoc-template" },
 ]
 
 [package.dev-dependencies]
@@ -56,14 +52,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "advent-of-code", editable = "." },
-    { name = "loguru", specifier = ">=0.7.3" },
-    { name = "pydantic", specifier = ">=2.12.3" },
-    { name = "pydantic-settings", specifier = ">=2.11.0" },
-    { name = "requests", specifier = ">=2.32.5" },
-    { name = "rich", specifier = ">=14.2.0" },
-]
+requires-dist = [{ name = "aoc-template", editable = "src/aoc_template" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -226,7 +215,21 @@ source = { editable = "puzzles/aoc-2026-02" }
 [[package]]
 name = "aoc-template"
 version = "0.1.0"
-source = { virtual = "src/aoc_template" }
+source = { editable = "src/aoc_template" }
+dependencies = [
+    { name = "loguru" },
+    { name = "pydantic-settings" },
+    { name = "requests" },
+    { name = "rich" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "loguru", specifier = ">=0.7.3" },
+    { name = "pydantic-settings", specifier = ">=2.11.0" },
+    { name = "requests", specifier = ">=2.32.5" },
+    { name = "rich", specifier = ">=14.2.0" },
+]
 
 [[package]]
 name = "certifi"

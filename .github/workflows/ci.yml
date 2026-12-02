@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  # Fail instead of silently re-locking if uv.lock is out of date
+  UV_LOCKED: "1"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          enable-cache: true
+
+      # Every workspace member, so puzzle dependencies (i.e. scipy) are installed
+      - run: uv sync --all-packages
+
+      - name: Lint
+        run: uv run ruff check src puzzles tests
+
+      - name: Format
+        run: uv run ruff format --check src puzzles tests
+
+      # Inputs and examples are gitignored, so most puzzle tests are skipped here
+      # and this mainly runs the shared utils tests
+      - name: Test
+        run: uv run pytest
+
+      - name: README overview is up to date
+        run: uv run python -m aoc_template.overview --check
+
+      # Non-blocking until the existing type errors in older solutions are fixed
+      - name: Type check
+        run: uv run ty check src puzzles
+        continue-on-error: true

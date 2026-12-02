@@ -1,7 +1,7 @@
-**************************
+**********************************
 --- Day 4: Printing Department ---
-**************************
-`<https://adventofcode.com/2025/day/04>`_
+**********************************
+`<https://adventofcode.com/2025/day/4>`_
 
 
 Personal Stats:

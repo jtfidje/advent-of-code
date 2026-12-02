@@ -1,7 +1,7 @@
-**************************
+***********************************
 --- Day 2: Fulminating Farmland ---
-**************************
-`<https://adventofcode.com/2026/day/02>`_
+***********************************
+`<https://adventofcode.com/2026/day/2>`_
 
 
 Personal Stats:

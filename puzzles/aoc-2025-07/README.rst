@@ -1,7 +1,7 @@
-**************************
+***************************
 --- Day 7: Laboratories ---
-**************************
-`<https://adventofcode.com/2025/day/07>`_
+***************************
+`<https://adventofcode.com/2025/day/7>`_
 
 
 Personal Stats:

@@ -1,7 +1,7 @@
-**************************
+************************
 --- Day 2: Gift Shop ---
-**************************
-`<https://adventofcode.com/2025/day/02>`_
+************************
+`<https://adventofcode.com/2025/day/2>`_
 
 
 Personal Stats:

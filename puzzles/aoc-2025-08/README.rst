@@ -1,7 +1,7 @@
-**************************
+*************************
 --- Day 8: Playground ---
-**************************
-`<https://adventofcode.com/2025/day/08>`_
+*************************
+`<https://adventofcode.com/2025/day/8>`_
 
 
 Personal Stats:

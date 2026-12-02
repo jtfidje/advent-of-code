@@ -1,7 +1,7 @@
-**************************
+******************************
 --- Day 1: Secret Entrance ---
-**************************
-`<https://adventofcode.com/2025/day/01>`_
+******************************
+`<https://adventofcode.com/2025/day/1>`_
 
 
 Personal Stats:

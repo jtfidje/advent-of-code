@@ -1,7 +1,7 @@
 **************************
 --- Day 8: Matchsticks ---
 **************************
-`<https://adventofcode.com/2015/day/08>`_
+`<https://adventofcode.com/2015/day/8>`_
 
 
 Personal Stats:

@@ -1,7 +1,7 @@
-**************************
+*****************************************
 --- Day 4: The Ideal Stocking Stuffer ---
-**************************
-`<https://adventofcode.com/2015/day/04>`_
+*****************************************
+`<https://adventofcode.com/2015/day/4>`_
 
 
 Personal Stats:

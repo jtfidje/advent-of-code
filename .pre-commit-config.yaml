@@ -9,3 +9,13 @@ repos:
 
     # Run the formatter.
     - id: ruff-format
+
+- repo: local
+  hooks:
+    # Keep the puzzle overview in README.md in step with the puzzle READMEs
+    - id: readme-overview
+      name: readme overview
+      entry: uv run python -m aoc_template.overview
+      language: system
+      files: ^(puzzles/[^/]+/README\.rst|README\.md)$
+      pass_filenames: false

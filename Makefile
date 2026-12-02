@@ -1,4 +1,4 @@
-.PHONY: clean lint format sync
+.PHONY: clean lint format sync readme
 
 sync:
 	uv sync --all-packages
@@ -17,3 +17,7 @@ lint:
 format:
 	uv run ruff format src puzzles
 	uv run ruff check --fix src puzzles
+
+# Regenerate the puzzle overview in README.md from each puzzle's README.rst
+readme:
+	uv run python -m aoc_template.overview

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from aoc_template import submit, utils
+from aoc_template import overview, submit, utils
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates"
 FETCH_DELAY = 3
@@ -95,6 +95,7 @@ def setup_and_watch(puzzle: utils.Puzzle):
     if puzzle_title is not None:
         logger.info("Writing README")
         write_readme(puzzle.readme_path, puzzle_title, puzzle.year, puzzle.day)
+        overview.update()
 
     if is_new:
         logger.info("Starting VSCode")

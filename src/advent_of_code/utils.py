@@ -1,10 +1,39 @@
+import contextlib
 import functools
 import json
 import re
 import time
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Generator, Iterator, Sequence
 from pathlib import Path
 from typing import Any, Literal, overload
+
+type Timing = tuple[str, float]
+
+# While record_timings() is active, performance_timer appends here instead of printing
+_recorded_timings: list[Timing] | None = None
+
+
+def format_elapsed(elapsed: float) -> str:
+    """Format seconds as milliseconds below 1 second, else as seconds, 4 decimals"""
+    if elapsed < 1:
+        return f"{elapsed * 1_000:.4f}ms"
+    return f"{elapsed:.4f}s"
+
+
+@contextlib.contextmanager
+def record_timings() -> Generator[list[Timing]]:
+    """
+    Collect performance_timer timings instead of printing them.
+
+    :return: A list that fills with (function name, elapsed seconds) pairs.
+    :rtype: Generator[list[Timing]]
+    """
+    global _recorded_timings
+    previous, _recorded_timings = _recorded_timings, []
+    try:
+        yield _recorded_timings
+    finally:
+        _recorded_timings = previous
 
 
 def performance_timer[**P, T](func: Callable[P, T]) -> Callable[P, T]:
@@ -19,7 +48,9 @@ def performance_timer[**P, T](func: Callable[P, T]) -> Callable[P, T]:
     .. note::
         Execution times less than 1 second are displayed in milliseconds,
         otherwise they are displayed in seconds. Both with 4 decimals.
+        Inside record_timings() the time is recorded instead of printed.
     """  # noqa: E501
+    name = getattr(func, "__qualname__", repr(func))
 
     @functools.wraps(func)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
@@ -33,12 +64,12 @@ def performance_timer[**P, T](func: Callable[P, T]) -> Callable[P, T]:
         """
         start = time.perf_counter()
         res = func(*args, **kwargs)
-        end = time.perf_counter()
+        elapsed = time.perf_counter() - start
 
-        if (elapsed := end - start) < 1:
-            print(f"Elapsed: {(elapsed) * 1_000:.4f}ms")
+        if _recorded_timings is not None:
+            _recorded_timings.append((name, elapsed))
         else:
-            print(f"Elapsed: {(elapsed):.4f}s")
+            print(f"Elapsed: {format_elapsed(elapsed)}")
 
         return res
 

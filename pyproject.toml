@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Jahn Thomas Fidje", email = "jtfidje@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 
 dependencies = [
     "aoc_template",
@@ -14,10 +14,10 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "pre-commit>=4.5.0",
-    "pytest>=8.4.2",
-    "ruff==0.14.8",
-    "ty>=0.0.1a24",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff==0.17.6",
+    "ty>=1.1.0",
 ]
 
 [tool.uv.sources]
@@ -30,7 +30,7 @@ members = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.9.5,<0.10.0"]
+requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]

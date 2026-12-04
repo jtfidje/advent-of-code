@@ -181,8 +181,8 @@ def sliding_window[T](
     for i in range(0, len(array) - window_size + 1, step):
         yield array[i : i + window_size]
 
-    if include_remainder and i + step < len(array):  # type: ignore
-        yield array[i + step :]  # type: ignore
+    if include_remainder and i + step < len(array):
+        yield array[i + step :]
 
 
 def out_of_bounds(row: int, col: int, matrix: Sequence[Sequence[Any]]) -> bool:

@@ -1,10 +1,3 @@
-"""Stars earned per puzzle, as AoC reports them, kept in puzzles/stars.json
-
-The file is committed, so the README overview can be rendered offline. It is
-updated from AoC's calendar pages (--next, --sync-stars), from a puzzle's page
-when it is set up, and when --submit gets a correct answer.
-"""
-
 import json
 import re
 import time
@@ -19,7 +12,7 @@ from aoc_template.utils import AOC_TZ, FIRST_YEAR, PUZZLES_PATH, Puzzle
 STARS_PATH = PUZZLES_PATH / "stars.json"
 
 # year -> day -> stars (0, 1 or 2)
-Stars = dict[int, dict[int, int]]
+type Stars = dict[int, dict[int, int]]
 
 
 def load() -> Stars:

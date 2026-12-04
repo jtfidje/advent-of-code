@@ -15,6 +15,15 @@ TIMING_PROPERTY = "performance_timer"
 TIMINGS: defaultdict[str, list[tuple[str, str, float]]] = defaultdict(list)
 
 
+def is_real_input_test(item: pytest.Item) -> bool:
+    """Whether the item is a puzzle test on the real input (test_*_input)"""
+    return (
+        isinstance(item, pytest.Function)
+        and item.originalname.endswith("_input")
+        and item.path.is_relative_to(PUZZLES_PATH)
+    )
+
+
 def pytest_addoption(parser: pytest.Parser):
     parser.addoption(
         "--real-input",
@@ -34,12 +43,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
     selected, deselected = [], []
     for item in items:
-        real_input = (
-            isinstance(item, pytest.Function)
-            and item.originalname.endswith("_input")
-            and item.path.is_relative_to(PUZZLES_PATH)
-        )
-        (deselected if real_input else selected).append(item)
+        (deselected if is_real_input_test(item) else selected).append(item)
 
     if deselected:
         config.hook.pytest_deselected(items=deselected)
@@ -60,12 +64,16 @@ def pytest_pyfunc_call(pyfuncitem: pytest.Function):
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_call(item: pytest.Item):
-    """Record performance_timer timings on the test, rather than printing them"""
+    """Record performance_timer timings on the test, rather than printing them
+
+    Only real-input tests keep their timings: example runs are too small to matter.
+    """
     with utils.record_timings() as timings:
         try:
             return (yield)
         finally:
-            item.user_properties.extend((TIMING_PROPERTY, t) for t in timings)
+            if is_real_input_test(item):
+                item.user_properties.extend((TIMING_PROPERTY, t) for t in timings)
 
 
 def pytest_runtest_logreport(report: pytest.TestReport):
@@ -79,7 +87,7 @@ def pytest_runtest_logreport(report: pytest.TestReport):
 
 
 def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter):
-    """Report the performance_timer timings of all tests, per test file"""
+    """Report the performance_timer timings of the real-input tests, per test file"""
     if not TIMINGS:
         return
 

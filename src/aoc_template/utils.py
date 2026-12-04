@@ -291,7 +291,8 @@ def start_vscode(puzzle: Puzzle):
 _WATCH_SCRIPT = """
 while inotifywait -q -r -e close_write,moved_to --exclude '/__pycache__/' "$1"; do
     clear &&
-    uv run --package puzzles pytest "$1/test_solutions.py" -p no:cacheprovider -s -q &&
+    uv run --package puzzles pytest "$1/test_solutions.py" --real-input \\
+        -p no:cacheprovider -s -q &&
     uv run --package puzzles python "$1/part_1.py" &&
     uv run --package puzzles python "$1/part_2.py"
 done

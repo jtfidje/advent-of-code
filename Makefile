@@ -1,4 +1,4 @@
-.PHONY: clean lint format sync readme
+.PHONY: clean lint format sync readme test test-all
 
 sync:
 	uv sync --all-packages
@@ -17,6 +17,14 @@ lint:
 format:
 	uv run ruff format src puzzles
 	uv run ruff check --fix src puzzles
+
+# Shared utils tests and every puzzle's example tests
+test:
+	uv run pytest
+
+# Also every puzzle's real input, in parallel. Can be slow
+test-all:
+	uv run pytest --real-input -n auto
 
 # Regenerate the puzzle overview in README.md from each puzzle's README.rst
 readme:

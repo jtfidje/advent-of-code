@@ -6,7 +6,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from aoc_template import overview, stars, submit, utils
+from aoc_template import examples, overview, stars, submit, utils
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates"
 FETCH_DELAY = 3
@@ -64,6 +64,7 @@ def write_examples(puzzle: utils.Puzzle, page: str):
         if not path.exists():
             logger.info(f"Writing {path.name}")
             path.write_text(example)
+            examples.record_answer(puzzle, part, 1, examples.NO_ANSWER)
 
 
 def setup_and_watch(puzzle: utils.Puzzle):
@@ -152,6 +153,10 @@ def main() -> int:
     try:
         if args.fetch_missing:
             fetch_missing_inputs()
+            return 0
+
+        if args.example is not None:
+            examples.add(args.puzzle or examples.latest_puzzle(), args.example)
             return 0
 
         if args.sync_stars:

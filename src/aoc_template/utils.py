@@ -97,6 +97,7 @@ class Arguments:
     next: bool = False
     sync_stars: bool = False
     submit: int | None = None
+    example: int | None = None
 
 
 def block_execution(year: int, day: int):
@@ -168,6 +169,14 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
         metavar="PART",
         help="solve PART (1 or 2) on the real input and submit the answer, then exit",
     )
+    actions.add_argument(
+        "--example",
+        type=int,
+        choices=[1, 2],
+        metavar="PART",
+        help="paste a new example for PART (1 or 2) and give its expected answer. "
+        "Without a year and day: the puzzle you last saved a file in",
+    )
     args = parser.parse_args(argv)
 
     for flag in ("fetch_missing", "next", "sync_stars"):
@@ -176,6 +185,9 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
                 option = "--" + flag.replace("_", "-")
                 parser.error(f"{option} picks its own puzzles, not a year or day")
             return Arguments(puzzle=None, **{flag: True})
+
+    if args.example is not None and args.year is None:
+        return Arguments(puzzle=None, example=args.example)
 
     year: int = args.year if args.year is not None else now.year
     if args.day is not None:
@@ -193,7 +205,7 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
             f"day must be between 1 and {puzzle_count(year)} for {year}, got {day}"
         )
 
-    return Arguments(puzzle=Puzzle(year, day), submit=args.submit)
+    return Arguments(puzzle=Puzzle(year, day), submit=args.submit, example=args.example)
 
 
 @contextmanager

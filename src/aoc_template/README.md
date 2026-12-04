@@ -8,6 +8,7 @@ uv run src/aoc_template/main.py                  # today (December only)
 uv run src/aoc_template/main.py 2024 5           # a specific puzzle
 uv run src/aoc_template/main.py --next           # the oldest puzzle you don't have both stars for
 uv run src/aoc_template/main.py --submit 1       # submit today's part 1 (also takes year and day)
+uv run src/aoc_template/main.py --example 2      # paste a part 2 example (also `make example PART=2`)
 uv run src/aoc_template/main.py --sync-stars     # refresh puzzles/stars.json (also `make stars`)
 uv run src/aoc_template/main.py --fetch-missing  # inputs for all puzzles, i.e. after a fresh clone
 ```
@@ -45,6 +46,18 @@ for the years it checks, and fully by `--sync-stars`.
 `--next` goes through the years oldest first, skipping those `stars.json` already
 has as complete, and checks the others against AoC's calendar. It then sets up and
 watches the first puzzle without both stars.
+
+## Adding examples
+
+`make example PART=1` (or `--example 1`) adds an example to the puzzle you last saved
+a file in, or to the year and day given. Paste the example, press Ctrl-D on an empty
+line, then type its expected answer. It is saved as the part's next
+`data/example_1_<n>.txt`, and the answer goes in `answers_example_1` in
+`test_solutions.py`, so the example is tested right away.
+
+`answers_example_1[i]` belongs to `example_1_<i + 1>.txt`. An example without an
+answer yet (left blank, or scraped at setup) holds its place with `...`, which the
+tests skip until you fill it in.
 
 ## Submitting
 

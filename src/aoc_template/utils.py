@@ -253,7 +253,12 @@ def submit_answer(puzzle_url: str, part: int, answer: str, session: Session) -> 
 
 
 def start_vscode(project_path: Path, src_path: Path):
-    """Open the workspace and its relevant files in VSCode, warning on failure"""
+    """Open the puzzle's files in VSCode, warning on failure
+
+    The folder opened is the repo root, not the puzzle: that is where the uv
+    workspace's single .venv and the .vscode settings are, so VSCode picks the
+    right interpreter and the ruff and ty configuration apply.
+    """
     if shutil.which("code") is None:
         logger.warning("VSCode (`code`) not found on PATH, skipping")
         return
@@ -269,7 +274,9 @@ def start_vscode(project_path: Path, src_path: Path):
         data_path / "input.txt",
     ]
     try:
-        subprocess.run(["code", "--reuse-window", project_path, *files], check=True)
+        subprocess.run(
+            ["code", "--reuse-window", settings.project_root, *files], check=True
+        )
     except subprocess.CalledProcessError as err:
         logger.warning(f"Failed to start VSCode: {err}")
 

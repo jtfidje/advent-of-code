@@ -1,13 +1,33 @@
 {
-"python.REPL.enableREPLSmartSend": false,
+  // The uv workspace has a single venv at the repo root, shared by every puzzle
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.REPL.enableREPLSmartSend": false,
+
+  // ty is the only language server (types, completions, hover), the same one
+  // `make lint` and CI run. Disable Pylance here so the two don't both report.
+  "python.languageServer": "None",
+  "ty.interpreter": "${workspaceFolder}/.venv/bin/python",
+
+  // Format and lint with the ruff pinned in pyproject.toml (same as pre-commit
+  // and CI), not the extension's bundled one
+  "ruff.interpreter": ["${workspaceFolder}/.venv/bin/python"],
   "[python]": {
     "editor.codeActionsOnSave": {
-      "source.fixAll": "explicit",
-      "source.organizeImports": "explicit"
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
     },
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
     "editor.rulers": [88]
   },
-  "python.analysis.typeCheckingMode": "standard"
+
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true
+  },
+  "makefile.configureOnOpen": false
 }

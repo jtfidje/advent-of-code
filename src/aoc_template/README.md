@@ -13,7 +13,8 @@ uv run src/aoc_template/main.py --submit 1       # submit today's part 1 (also t
 Before the puzzle is released, it waits until 06:00 Europe/Oslo. A new workspace gets
 the puzzle input, a README with the title, the files from `templates/` (with
 `__PKG__` replaced by the package name), is added to the overview in the root
-`README.md` (also `make readme`), and is opened in VSCode. Running it for a
+`README.md` (also `make readme`), and its files are opened in VSCode (in a window on
+the repo root, where the shared `.venv` and `.vscode` settings are). Running it for a
 workspace that exists only fills in anything missing and starts the watcher.
 
 `--submit` runs the part's `solve()` on the real input and asks before posting the

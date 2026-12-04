@@ -26,7 +26,7 @@ aoc_template = { workspace = true }
 [tool.uv.workspace]
 members = [
     "src/aoc_template",
-    "puzzles/*",
+    "puzzles",
 ]
 
 [build-system]

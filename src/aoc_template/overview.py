@@ -14,14 +14,14 @@ END = "<!-- overview:end -->"
 
 INTRO = """# Advent of Code
 
-My Advent of Code solutions, one uv workspace package per puzzle under `puzzles/`.
+My Advent of Code solutions, one folder per puzzle: `puzzles/yearYYYY/dayDD`.
 Times are from AoC's personal stats: how long after release each part was solved.
 """
 
 
 def puzzle_row(puzzle: Puzzle) -> str:
     """A table row with the puzzle's title and stats, read from its README"""
-    title, part_1, part_2 = puzzle.name, "", ""
+    title, part_1, part_2 = puzzle.label, "", ""
     if puzzle.readme_path.exists():
         lines = puzzle.readme_path.read_text().splitlines()
         if match := re.fullmatch(r"--- Day \d+: (.*) ---", lines[1].strip()):
@@ -34,7 +34,8 @@ def puzzle_row(puzzle: Puzzle) -> str:
 
     title = title.replace("|", "\\|")
     return (
-        f"| [{puzzle.day}](puzzles/{puzzle.name}) | [{title}]({puzzle.url}) "
+        f"| [{puzzle.day}]({puzzle.path.relative_to(settings.project_root)}) "
+        f"| [{title}]({puzzle.url}) "
         f"| {part_1} | {part_2} |"
     )
 

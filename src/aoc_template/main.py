@@ -12,31 +12,23 @@ TEMPLATE_PATH = Path(__file__).resolve().parent / "templates"
 FETCH_DELAY = 3
 
 
-def scaffold_workspace(project_path: Path, src_path: Path):
-    """Create the puzzle's uv package and fill it with the template files"""
-    logger.info(f"Creating puzzle workspace at {project_path}")
-    subprocess.run(
-        ["uv", "init", "--no-readme", "--lib", "--vcs", "none", project_path],
-        check=True,
-    )
-
-    # Remove auto-generated files that we don't need or want
-    (src_path / "py.typed").unlink(missing_ok=True)
-
-    # Declare the shared utils package the templates import
-    subprocess.run(
-        ["uv", "add", "--package", project_path.name, "advent-of-code"], check=True
-    )
+def scaffold_puzzle(puzzle: utils.Puzzle):
+    """Create the puzzle's folder and fill it with the template files"""
+    logger.info(f"Creating puzzle folder at {puzzle.path}")
+    puzzle.path.mkdir(parents=True)
+    # The year folder is a package too, for imports like puzzles.year2024.day05
+    (puzzle.path.parent / "__init__.py").touch()
 
     # Copy template files, injecting the package name into absolute imports
     logger.info("Copying template files")
     for template in TEMPLATE_PATH.glob("*.py"):
-        source = template.read_text().replace("__PKG__", src_path.name)
-        (src_path / template.name).write_text(source)
+        source = template.read_text().replace("__PKG__", puzzle.package)
+        (puzzle.path / template.name).write_text(source)
 
     # Run linter to fix import ordering
     subprocess.run(
-        ["uv", "run", "ruff", "check", src_path, "--select", "I", "--fix", "--quiet"],
+        ["uv", "run", "ruff", "check", "--select", "I", "--fix", "--quiet"]
+        + [puzzle.path],
         check=True,
     )
 
@@ -56,7 +48,7 @@ def write_readme(readme_path: Path, title: str, year: int, day: int):
 
 
 def setup_and_watch(puzzle: utils.Puzzle):
-    """Create or complete the puzzle's workspace, then watch it
+    """Create or complete the puzzle's folder, then watch it
 
     Raises:
         AocError: If fetching the puzzle or starting the watcher fails
@@ -64,7 +56,7 @@ def setup_and_watch(puzzle: utils.Puzzle):
     """
     # Every step checks its own output, so a run that failed halfway is completed
     # by the next one instead of being skipped because the folder exists.
-    is_new = not puzzle.project_path.exists()
+    is_new = not puzzle.path.exists()
 
     # Fetch everything before touching disk, so a failed request (expired
     # cookie, early start, network) leaves nothing half-created behind.
@@ -80,11 +72,11 @@ def setup_and_watch(puzzle: utils.Puzzle):
 
     if is_new:
         try:
-            scaffold_workspace(puzzle.project_path, puzzle.src_path)
+            scaffold_puzzle(puzzle)
         except BaseException:
             # Only ever removes a folder this run created
-            logger.error(f"Setup failed, removing {puzzle.project_path}")
-            shutil.rmtree(puzzle.project_path, ignore_errors=True)
+            logger.error(f"Setup failed, removing {puzzle.path}")
+            shutil.rmtree(puzzle.path, ignore_errors=True)
             raise
 
     if puzzle_input is not None:
@@ -99,14 +91,14 @@ def setup_and_watch(puzzle: utils.Puzzle):
 
     if is_new:
         logger.info("Starting VSCode")
-        utils.start_vscode(puzzle.project_path, puzzle.src_path)
+        utils.start_vscode(puzzle)
 
     logger.info("Starting watcher!")
-    utils.start_watcher(puzzle.project_path, puzzle.src_path)
+    utils.start_watcher(puzzle)
 
 
 def fetch_missing_inputs():
-    """Download the input of every puzzle workspace that lacks one
+    """Download the input of every puzzle folder that lacks one
 
     Raises:
         AocError: If a download fails. Inputs fetched before it are kept
@@ -115,7 +107,7 @@ def fetch_missing_inputs():
         puzzle for puzzle in utils.Puzzle.all() if not puzzle.input_path.exists()
     ]
     if not missing:
-        logger.info("Every puzzle workspace already has its input")
+        logger.info("Every puzzle folder already has its input")
         return
 
     logger.info(f"Fetching {len(missing)} missing input(s)")
@@ -123,7 +115,7 @@ def fetch_missing_inputs():
         for i, puzzle in enumerate(missing):
             if i > 0:
                 time.sleep(FETCH_DELAY)
-            logger.info(f"Fetching input for {puzzle.name}")
+            logger.info(f"Fetching input for {puzzle.label}")
             puzzle_input = utils.fetch_puzzle_input(puzzle.url, session)
             puzzle.input_path.parent.mkdir(exist_ok=True)
             puzzle.input_path.write_text(puzzle_input)

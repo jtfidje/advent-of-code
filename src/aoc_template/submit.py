@@ -113,11 +113,11 @@ def solve(puzzle: Puzzle, part: int) -> str:
                 "uv",
                 "run",
                 "--package",
-                puzzle.name,
+                "puzzles",
                 "python",
                 "-c",
                 _SOLVE_SCRIPT,
-                puzzle.src_path.name,
+                puzzle.package,
                 str(part),
                 str(out),
             ],
@@ -170,10 +170,10 @@ def submit(puzzle: Puzzle, part: int):
     Raises:
         AocError: If the answer can't be submitted, or AoC doesn't accept it
     """
-    if not puzzle.project_path.exists():
-        raise AocError(f"No workspace for {puzzle.name}. Run without --submit first")
+    if not puzzle.path.exists():
+        raise AocError(f"No folder for {puzzle.label}. Run without --submit first")
 
-    history_path = puzzle.project_path / "data" / "submissions.json"
+    history_path = puzzle.data_path / "submissions.json"
     history = History.load(history_path)
     history.check_can_submit(part)
 

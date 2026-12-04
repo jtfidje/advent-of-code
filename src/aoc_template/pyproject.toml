@@ -1,7 +1,7 @@
 [project]
 name = "aoc_template"
 version = "0.1.0"
-description = "Creates and watches Advent of Code puzzle workspaces"
+description = "Creates and watches Advent of Code puzzle folders"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [

@@ -17,5 +17,5 @@ repos:
       name: readme overview
       entry: uv run python -m aoc_template.overview
       language: system
-      files: ^(puzzles/[^/]+/README\.rst|README\.md)$
+      files: ^(puzzles/year[0-9]+/day[0-9]+/README\.rst|README\.md)$
       pass_filenames: false

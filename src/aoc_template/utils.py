@@ -34,51 +34,58 @@ def puzzle_count(year: int) -> int:
 
 @dataclass(frozen=True, order=True)
 class Puzzle:
-    """A puzzle and the paths of its workspace in this repo"""
+    """A puzzle and the paths of its folder in this repo"""
 
     year: int
     day: int
 
     @classmethod
     def from_path(cls, path: Path) -> Puzzle | None:
-        """The puzzle for a workspace folder named like aoc-2024-05, if it is one"""
-        match = re.fullmatch(r"aoc-(\d{4})-(\d{2})", path.name)
-        return cls(int(match[1]), int(match[2])) if match else None
+        """The puzzle for a folder like puzzles/year2024/day05, if it is one"""
+        year = re.fullmatch(r"year(\d{4})", path.parent.name)
+        day = re.fullmatch(r"day(\d{2})", path.name)
+        return cls(int(year[1]), int(day[1])) if year and day else None
 
     @classmethod
     def all(cls) -> list[Puzzle]:
-        """Every puzzle with a workspace in the repo, oldest first"""
+        """Every puzzle with a folder in the repo, oldest first"""
         found = (
-            cls.from_path(path)
-            for path in PUZZLES_PATH.iterdir()
-            if (path / "pyproject.toml").exists()
+            cls.from_path(path.parent)
+            for path in PUZZLES_PATH.glob("year*/day*/__init__.py")
         )
         return sorted(puzzle for puzzle in found if puzzle is not None)
 
     @property
-    def name(self) -> str:
-        """The workspace folder and uv package name, i.e. aoc-2024-05"""
-        return f"aoc-{self.year}-{self.day:02d}"
+    def label(self) -> str:
+        """Human readable name, i.e. 2024 day 5"""
+        return f"{self.year} day {self.day}"
+
+    @property
+    def package(self) -> str:
+        """The puzzle's import path, i.e. puzzles.year2024.day05"""
+        return f"puzzles.year{self.year}.day{self.day:02d}"
 
     @property
     def url(self) -> str:
         return f"https://adventofcode.com/{self.year}/day/{self.day}"
 
     @property
-    def project_path(self) -> Path:
-        return PUZZLES_PATH / self.name
+    def path(self) -> Path:
+        """The puzzle's folder, i.e. puzzles/year2024/day05"""
+        return PUZZLES_PATH / f"year{self.year}" / f"day{self.day:02d}"
 
     @property
-    def src_path(self) -> Path:
-        return self.project_path / "src" / self.name.replace("-", "_")
+    def data_path(self) -> Path:
+        """Gitignored folder with the input, examples and submission history"""
+        return self.path / "data"
 
     @property
     def input_path(self) -> Path:
-        return self.project_path / "data" / "input.txt"
+        return self.data_path / "input.txt"
 
     @property
     def readme_path(self) -> Path:
-        return self.project_path / "README.rst"
+        return self.path / "README.rst"
 
 
 @dataclass(frozen=True)
@@ -128,7 +135,7 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
     """
     now = datetime.now(tz=AOC_TZ)
     parser = argparse.ArgumentParser(
-        description="Set up and watch an Advent of Code puzzle workspace"
+        description="Set up and watch an Advent of Code puzzle folder"
     )
     parser.add_argument(
         "year", type=int, nargs="?", help="AoC year (i.e.: 2024). Defaults to now"
@@ -140,7 +147,7 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
     actions.add_argument(
         "--fetch-missing",
         action="store_true",
-        help="download the input of every puzzle workspace that lacks one, then exit",
+        help="download the input of every puzzle folder that lacks one, then exit",
     )
     actions.add_argument(
         "--submit",
@@ -252,26 +259,25 @@ def submit_answer(puzzle_url: str, part: int, answer: str, session: Session) -> 
     )
 
 
-def start_vscode(project_path: Path, src_path: Path):
+def start_vscode(puzzle: Puzzle):
     """Open the puzzle's files in VSCode, warning on failure
 
-    The folder opened is the repo root, not the puzzle: that is where the uv
-    workspace's single .venv and the .vscode settings are, so VSCode picks the
-    right interpreter and the ruff and ty configuration apply.
+    The folder opened is the repo root, not the puzzle: that is where the
+    .venv and the .vscode settings are, so VSCode picks the right interpreter
+    and the ruff and ty configuration apply.
     """
     if shutil.which("code") is None:
         logger.warning("VSCode (`code`) not found on PATH, skipping")
         return
 
-    data_path = project_path / "data"
     files = [
-        data_path / "example_1_1.txt",
-        data_path / "example_2_1.txt",
-        src_path / "test_solutions.py",
-        src_path / "part_1.py",
-        src_path / "part_2.py",
-        src_path / "utils.py",
-        data_path / "input.txt",
+        puzzle.data_path / "example_1_1.txt",
+        puzzle.data_path / "example_2_1.txt",
+        puzzle.path / "test_solutions.py",
+        puzzle.path / "part_1.py",
+        puzzle.path / "part_2.py",
+        puzzle.path / "utils.py",
+        puzzle.input_path,
     ]
     try:
         subprocess.run(
@@ -281,19 +287,19 @@ def start_vscode(project_path: Path, src_path: Path):
         logger.warning(f"Failed to start VSCode: {err}")
 
 
-# Positional args: $1 = path to watch, $2 = uv package name, $3 = source package
+# Positional args: $1 = the puzzle's folder
 _WATCH_SCRIPT = """
-while inotifywait -q -r -e close_write,moved_to "$1"; do
+while inotifywait -q -r -e close_write,moved_to --exclude '/__pycache__/' "$1"; do
     clear &&
-    uv run --package "$2" pytest "$3/test_solutions.py" -p no:cacheprovider -s -q &&
-    uv run --package "$2" python "$3/part_1.py" &&
-    uv run --package "$2" python "$3/part_2.py"
+    uv run --package puzzles pytest "$1/test_solutions.py" -p no:cacheprovider -s -q &&
+    uv run --package puzzles python "$1/part_1.py" &&
+    uv run --package puzzles python "$1/part_2.py"
 done
 """
 
 
-def start_watcher(project_path: Path, src_path: Path):
-    """Re-run tests and solvers whenever a file in the workspace is saved
+def start_watcher(puzzle: Puzzle):
+    """Re-run tests and solvers whenever a file in the puzzle folder is saved
 
     Raises:
         AocError: If inotifywait is not installed
@@ -302,14 +308,6 @@ def start_watcher(project_path: Path, src_path: Path):
         raise AocError("inotifywait not found on PATH (install inotify-tools)")
 
     subprocess.run(
-        [
-            "bash",
-            "-c",
-            _WATCH_SCRIPT,
-            "watcher",  # $0
-            str(project_path),
-            project_path.name,
-            str(src_path),
-        ],
+        ["bash", "-c", _WATCH_SCRIPT, "watcher", str(puzzle.path)],
         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )

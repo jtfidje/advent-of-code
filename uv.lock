@@ -5,36 +5,8 @@ requires-python = ">=3.15"
 [manifest]
 members = [
     "advent-of-code",
-    "aoc-2015-01",
-    "aoc-2015-02",
-    "aoc-2015-03",
-    "aoc-2015-04",
-    "aoc-2015-05",
-    "aoc-2015-06",
-    "aoc-2015-07",
-    "aoc-2015-08",
-    "aoc-2015-09",
-    "aoc-2015-10",
-    "aoc-2015-11",
-    "aoc-2015-12",
-    "aoc-2015-13",
-    "aoc-2015-14",
-    "aoc-2015-15",
-    "aoc-2015-16",
-    "aoc-2015-17",
-    "aoc-2025-01",
-    "aoc-2025-02",
-    "aoc-2025-03",
-    "aoc-2025-04",
-    "aoc-2025-05",
-    "aoc-2025-06",
-    "aoc-2025-07",
-    "aoc-2025-08",
-    "aoc-2026-01",
-    "aoc-2026-02",
-    "aoc-2026-03",
-    "aoc-2026-04",
     "aoc-template",
+    "puzzles",
 ]
 
 [[package]]
@@ -72,169 +44,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/5f/56/a8120250d128bed16
 wheels = [
     { url = "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl", hash = "sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0", size = 13427, upload-time = "2026-07-23T20:16:12.938Z" },
 ]
-
-[[package]]
-name = "aoc-2015-01"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-01" }
-
-[[package]]
-name = "aoc-2015-02"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-02" }
-
-[[package]]
-name = "aoc-2015-03"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-03" }
-
-[[package]]
-name = "aoc-2015-04"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-04" }
-
-[[package]]
-name = "aoc-2015-05"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-05" }
-
-[[package]]
-name = "aoc-2015-06"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-06" }
-
-[[package]]
-name = "aoc-2015-07"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-07" }
-
-[[package]]
-name = "aoc-2015-08"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-08" }
-
-[[package]]
-name = "aoc-2015-09"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-09" }
-
-[[package]]
-name = "aoc-2015-10"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-10" }
-
-[[package]]
-name = "aoc-2015-11"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-11" }
-
-[[package]]
-name = "aoc-2015-12"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-12" }
-
-[[package]]
-name = "aoc-2015-13"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-13" }
-
-[[package]]
-name = "aoc-2015-14"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-14" }
-
-[[package]]
-name = "aoc-2015-15"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-15" }
-
-[[package]]
-name = "aoc-2015-16"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-16" }
-
-[[package]]
-name = "aoc-2015-17"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2015-17" }
-
-[[package]]
-name = "aoc-2025-01"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-01" }
-
-[[package]]
-name = "aoc-2025-02"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-02" }
-
-[[package]]
-name = "aoc-2025-03"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-03" }
-
-[[package]]
-name = "aoc-2025-04"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-04" }
-
-[[package]]
-name = "aoc-2025-05"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-05" }
-
-[[package]]
-name = "aoc-2025-06"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-06" }
-
-[[package]]
-name = "aoc-2025-07"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-07" }
-
-[[package]]
-name = "aoc-2025-08"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2025-08" }
-dependencies = [
-    { name = "scipy" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "scipy", specifier = ">=1.16.3" }]
-
-[[package]]
-name = "aoc-2026-01"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2026-01" }
-
-[[package]]
-name = "aoc-2026-02"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2026-02" }
-
-[[package]]
-name = "aoc-2026-03"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2026-03" }
-dependencies = [
-    { name = "advent-of-code" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "advent-of-code", editable = "." }]
-
-[[package]]
-name = "aoc-2026-04"
-version = "0.1.0"
-source = { editable = "puzzles/aoc-2026-04" }
-dependencies = [
-    { name = "advent-of-code" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "advent-of-code", editable = "." }]
 
 [[package]]
 name = "aoc-template"
@@ -498,6 +307,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/3a/c3/6965c2690ddce885ec75121572d065a5b94c5a5d8d3e657927ecda9fd715/pre_commit-4.7.0.tar.gz", hash = "sha256:1f3deee12b914c8fa184bd2b5953391c2e4f36763e403d4a23dc9983fa7c6e86", size = 198120, upload-time = "2026-10-12T20:45:40.32Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/eb/83/ce0a196e4f7b20b11ce3aa1fc72fb973f64b7628d51c1b8aebad37fb7f81/pre_commit-4.7.0-py2.py3-none-any.whl", hash = "sha256:2e229038ad3656081b70c27913157e4b636ef306f643f024a8a8e3f0f7b2f877", size = 226261, upload-time = "2026-10-12T20:45:38.858Z" },
+]
+
+[[package]]
+name = "puzzles"
+version = "0.1.0"
+source = { editable = "puzzles" }
+dependencies = [
+    { name = "advent-of-code" },
+    { name = "scipy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "advent-of-code", editable = "." },
+    { name = "scipy", specifier = ">=1.18.1" },
 ]
 
 [[package]]

@@ -1,5 +1,5 @@
 from pathlib import Path
 
-DATA_PATH = Path(__file__).parent.parent.parent.resolve() / "data"
+DATA_PATH = Path(__file__).parent.resolve() / "data"
 
 __all__ = ["DATA_PATH"]

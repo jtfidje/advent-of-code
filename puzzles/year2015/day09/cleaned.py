@@ -17,15 +17,20 @@ def parse_data(path: Path):
     data = utils.read_lines(path)
 
     for line in data:
-        x, y, d = re.search(r"(.+) to (.+) = (\d+)", line).groups()
+        match = re.search(r"(.+) to (.+) = (\d+)", line)
+        assert match is not None
+        x, y, d = match.groups()
         distance_map[x][y] = int(d)
         distance_map[y][x] = int(d)
 
 
 def worker(
-    city: str, cost: int, visited: set[str], cost_func: Callable[[int | None, int], int]
-) -> int:
-    best_cost: None | int = None
+    city: str,
+    cost: int,
+    visited: set[str],
+    cost_func: Callable[[float | None, float], float],
+) -> float:
+    best_cost: None | float = None
     for dest in distance_map[city].keys():
         if dest in visited:
             continue
@@ -44,7 +49,7 @@ def worker(
 def solve_1(path: Path):
     parse_data(path)
 
-    def cost_func(x: int | None, y) -> int:
+    def cost_func(x: float | None, y) -> float:
         return min(x or math.inf, y)
 
     return min(
@@ -56,7 +61,7 @@ def solve_1(path: Path):
 def solve_2(path: Path):
     parse_data(path)
 
-    def cost_func(x: int | None, y) -> int:
+    def cost_func(x: float | None, y) -> float:
         return max(x or 0, y)
 
     return max(

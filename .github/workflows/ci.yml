@@ -23,20 +23,18 @@ jobs:
       - run: uv sync --all-packages
 
       - name: Lint
-        run: uv run ruff check src puzzles tests
+        run: uv run ruff check src puzzles tests conftest.py
 
       - name: Format
-        run: uv run ruff format --check src puzzles tests
+        run: uv run ruff format --check src puzzles tests conftest.py
 
-      # Inputs and examples are gitignored, so most puzzle tests are skipped here
-      # and this mainly runs the shared utils tests
+      # Real-input tests are deselected by default, and inputs and examples are
+      # gitignored, so this mainly runs the shared utils tests
       - name: Test
         run: uv run pytest
 
       - name: README overview is up to date
         run: uv run python -m aoc_template.overview --check
 
-      # Non-blocking until the existing type errors in older solutions are fixed
       - name: Type check
         run: uv run ty check src puzzles
-        continue-on-error: true

@@ -38,7 +38,7 @@ def solve_2(path: Path):
                 value = dial - rotation
                 password += (((value * -1) + 100) // 100) - int(dial == 0)
 
-        dial = value % 100  # type: ignore
+        dial = value % 100
 
     return password
 

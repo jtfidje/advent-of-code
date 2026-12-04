@@ -11,12 +11,12 @@ clean:
 	find . -type f -name ".coverage" -delete
 
 lint:
-	uv run ruff check src puzzles
+	uv run ruff check src puzzles tests conftest.py
 	uv run ty check src puzzles
 
 format:
-	uv run ruff format src puzzles
-	uv run ruff check --fix src puzzles
+	uv run ruff format src puzzles tests conftest.py
+	uv run ruff check --fix src puzzles tests conftest.py
 
 # Shared utils tests and every puzzle's example tests
 test:

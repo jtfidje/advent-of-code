@@ -1,11 +1,12 @@
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from advent_of_code.utils import read_lines
 from puzzles.year2015.day07 import DATA_PATH
 
-OP_MAP = {
+OP_MAP: dict[str, Callable[..., int]] = {
     "SET": lambda x: x,
     "NOT": lambda x: ~x + (1 << 16),
     "AND": lambda x, y: x & y,

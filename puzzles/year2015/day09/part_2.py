@@ -36,7 +36,9 @@ def solve(path: str | Path):
     data = utils.read_lines(path)
 
     for line in data:
-        x, y, d = re.search(r"(.+) to (.+) = (\d+)", line).groups()
+        match = re.search(r"(.+) to (.+) = (\d+)", line)
+        assert match is not None
+        x, y, d = match.groups()
         distance_map[x][y] = int(d)
         distance_map[y][x] = int(d)
 

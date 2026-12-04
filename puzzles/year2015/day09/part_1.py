@@ -11,7 +11,7 @@ from puzzles.year2015.day09 import DATA_PATH
 distance_map: dict[str, dict[str, int]]
 
 
-def worker(city: str, cost: int, visited: set[str]) -> int:
+def worker(city: str, cost: int, visited: set[str]) -> float:
     best_cost = math.inf
     for dest in distance_map[city].keys():
         if dest in visited:
@@ -40,7 +40,9 @@ def solve(path: str | Path):
     data = utils.read_lines(path)
 
     for line in data:
-        x, y, d = re.search(r"(.+) to (.+) = (\d+)", line).groups()
+        match = re.search(r"(.+) to (.+) = (\d+)", line)
+        assert match is not None
+        x, y, d = match.groups()
         distance_map[x][y] = int(d)
         distance_map[y][x] = int(d)
 

@@ -12,7 +12,7 @@ from loguru import logger
 from rich import print
 from rich.prompt import Confirm
 
-from aoc_template import utils
+from aoc_template import overview, stars, utils
 from aoc_template.utils import AocError, Puzzle
 
 _SOLVE_SCRIPT = """
@@ -205,3 +205,5 @@ def submit(puzzle: Puzzle, part: int):
     if verdict != "correct":
         raise AocError(f"Answer not accepted ({verdict.replace('_', ' ')})")
     logger.success(f"Part {part} solved!")
+    if stars.record(puzzle, part):
+        overview.update()

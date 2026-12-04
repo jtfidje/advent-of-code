@@ -6,7 +6,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from aoc_template import overview, submit, utils
+from aoc_template import overview, stars, submit, utils
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates"
 FETCH_DELAY = 3
@@ -60,15 +60,16 @@ def setup_and_watch(puzzle: utils.Puzzle):
 
     # Fetch everything before touching disk, so a failed request (expired
     # cookie, early start, network) leaves nothing half-created behind.
-    puzzle_input = puzzle_title = None
+    puzzle_input = page = None
     if not puzzle.input_path.exists() or not puzzle.readme_path.exists():
-        logger.info("Fetching puzzle input and title")
+        logger.info("Fetching puzzle input and page")
         with utils.get_aoc_session() as session:
             if not puzzle.input_path.exists():
                 puzzle_input = utils.fetch_puzzle_input(puzzle.url, session)
                 time.sleep(0.3)  # Be nice to the server
             if not puzzle.readme_path.exists():
-                puzzle_title = utils.fetch_puzzle_title(puzzle.url, session)
+                page = utils.fetch_page(puzzle.url, session, "fetch puzzle page")
+        puzzle_title = None if page is None else utils.parse_title(page)
 
     if is_new:
         try:
@@ -84,9 +85,11 @@ def setup_and_watch(puzzle: utils.Puzzle):
         puzzle.input_path.parent.mkdir(exist_ok=True)
         puzzle.input_path.write_text(puzzle_input)
 
-    if puzzle_title is not None:
+    if page is not None and puzzle_title is not None:
         logger.info("Writing README")
         write_readme(puzzle.readme_path, puzzle_title, puzzle.year, puzzle.day)
+        # Puzzles solved before, i.e. elsewhere, keep their stars
+        stars.record(puzzle, utils.count_answers(page))
         overview.update()
 
     if is_new:
@@ -127,6 +130,21 @@ def main() -> int:
     try:
         if args.fetch_missing:
             fetch_missing_inputs()
+            return 0
+
+        if args.sync_stars:
+            stars.sync(FETCH_DELAY)
+            overview.update()
+            return 0
+
+        if args.next:
+            puzzle = stars.find_next(FETCH_DELAY)
+            overview.update()
+            if puzzle is None:
+                logger.success("Every released puzzle has both stars. Well done!")
+                return 0
+            logger.info(f"Next up: {puzzle.label} ({puzzle.url})")
+            setup_and_watch(puzzle)
             return 0
 
         assert args.puzzle is not None

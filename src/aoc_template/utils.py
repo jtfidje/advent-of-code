@@ -94,6 +94,8 @@ class Arguments:
 
     puzzle: Puzzle | None
     fetch_missing: bool = False
+    next: bool = False
+    sync_stars: bool = False
     submit: int | None = None
 
 
@@ -150,6 +152,16 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
         help="download the input of every puzzle folder that lacks one, then exit",
     )
     actions.add_argument(
+        "--next",
+        action="store_true",
+        help="set up and watch the oldest puzzle you don't have both stars for",
+    )
+    actions.add_argument(
+        "--sync-stars",
+        action="store_true",
+        help="refresh puzzles/stars.json from AoC for every year, then exit",
+    )
+    actions.add_argument(
         "--submit",
         type=int,
         choices=[1, 2],
@@ -158,10 +170,12 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
     )
     args = parser.parse_args(argv)
 
-    if args.fetch_missing:
-        if args.year is not None:
-            parser.error("--fetch-missing applies to all puzzles, not a year or day")
-        return Arguments(puzzle=None, fetch_missing=True)
+    for flag in ("fetch_missing", "next", "sync_stars"):
+        if getattr(args, flag):
+            if args.year is not None:
+                option = "--" + flag.replace("_", "-")
+                parser.error(f"{option} picks its own puzzles, not a year or day")
+            return Arguments(puzzle=None, **{flag: True})
 
     year: int = args.year if args.year is not None else now.year
     if args.day is not None:
@@ -205,6 +219,11 @@ def get_aoc_session() -> Generator[Session, None, None]:
 
 
 def _request(session: Session, method: str, url: str, what: str, **kwargs) -> str:
+    """Send a request to AoC and return the page
+
+    Raises:
+        AocError: If the request fails, with a hint at the likely cause
+    """
     try:
         response = session.request(method, url, timeout=10, **kwargs)
     except RequestException as err:
@@ -229,19 +248,31 @@ def fetch_puzzle_input(puzzle_url: str, session: Session) -> str:
     return _request(session, "GET", f"{puzzle_url}/input", "fetch puzzle input")
 
 
-def fetch_puzzle_title(puzzle_url: str, session: Session) -> str:
-    """Fetch the puzzle title, i.e. "--- Day 1: Some Title ---", from the AoC website
+def fetch_page(url: str, session: Session, what: str) -> str:
+    """GET a page from the AoC website
 
     Raises:
-        AocError: If the request fails or no title is found on the page
+        AocError: If the request fails
     """
-    page = _request(session, "GET", puzzle_url, "fetch puzzle title")
+    return _request(session, "GET", url, what)
 
+
+def parse_title(page: str) -> str:
+    """The puzzle title on its page, i.e. "--- Day 1: Some Title ---"
+
+    Raises:
+        AocError: If the page has no title
+    """
     res = re.search(r"(--- Day \d+: .* ---)", page)
     if res is None:
         raise AocError("Failed to parse puzzle title")
 
     return html.unescape(res[1])
+
+
+def count_answers(page: str) -> int:
+    """Stars earned for a puzzle: its page shows the answer of each solved part"""
+    return page.count("Your puzzle answer was")
 
 
 def submit_answer(puzzle_url: str, part: int, answer: str, session: Session) -> str:

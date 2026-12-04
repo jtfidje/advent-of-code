@@ -1,4 +1,4 @@
-.PHONY: clean lint format sync readme test test-all
+.PHONY: clean lint format sync readme stars test test-all
 
 sync:
 	uv sync --all-packages
@@ -26,6 +26,10 @@ test:
 test-all:
 	uv run pytest --real-input -n auto
 
-# Regenerate the puzzle overview in README.md from each puzzle's README.rst
+# Regenerate the puzzle overview in README.md from the puzzle READMEs and stars.json
 readme:
 	uv run python -m aoc_template.overview
+
+# Refresh puzzles/stars.json from AoC (one request per year), then the overview
+stars:
+	uv run src/aoc_template/main.py --sync-stars

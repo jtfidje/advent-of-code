@@ -12,6 +12,7 @@ Times are from AoC's personal stats: how long after release each part was solved
 | [1](puzzles/aoc-2026-01) | [Dusty Shed](https://adventofcode.com/2026/day/1) | >24 | >24 |
 | [2](puzzles/aoc-2026-02) | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | >24 | >24 |
 | [3](puzzles/aoc-2026-03) | [Foggy Forest](https://adventofcode.com/2026/day/3) | >24 | >24 |
+| [4](puzzles/aoc-2026-04) | [Perilous Pier](https://adventofcode.com/2026/day/4) | >24 | >24 |
 
 ## 2025
 

@@ -47,6 +47,25 @@ def write_readme(readme_path: Path, title: str, year: int, day: int):
     )
 
 
+def write_examples(puzzle: utils.Puzzle, page: str):
+    """Start both parts' example files from part 1's example, if there is one
+
+    Part 2 mostly reuses part 1's example. When it has its own, replace the file.
+    Existing example files are never overwritten.
+    """
+    example = utils.parse_example(page)
+    if example is None:
+        logger.info("No example found on the puzzle page")
+        return
+
+    puzzle.data_path.mkdir(parents=True, exist_ok=True)
+    for part in (1, 2):
+        path = puzzle.data_path / f"example_{part}_1.txt"
+        if not path.exists():
+            logger.info(f"Writing {path.name}")
+            path.write_text(example)
+
+
 def setup_and_watch(puzzle: utils.Puzzle):
     """Create or complete the puzzle's folder, then watch it
 
@@ -60,16 +79,16 @@ def setup_and_watch(puzzle: utils.Puzzle):
 
     # Fetch everything before touching disk, so a failed request (expired
     # cookie, early start, network) leaves nothing half-created behind.
-    puzzle_input = page = None
-    if not puzzle.input_path.exists() or not puzzle.readme_path.exists():
+    puzzle_input = page = puzzle_title = None
+    if is_new or not puzzle.input_path.exists() or not puzzle.readme_path.exists():
         logger.info("Fetching puzzle input and page")
         with utils.get_aoc_session() as session:
             if not puzzle.input_path.exists():
                 puzzle_input = utils.fetch_puzzle_input(puzzle.url, session)
                 time.sleep(0.3)  # Be nice to the server
-            if not puzzle.readme_path.exists():
+            if is_new or not puzzle.readme_path.exists():
                 page = utils.fetch_page(puzzle.url, session, "fetch puzzle page")
-        puzzle_title = None if page is None else utils.parse_title(page)
+                puzzle_title = utils.parse_title(page)
 
     if is_new:
         try:
@@ -84,6 +103,9 @@ def setup_and_watch(puzzle: utils.Puzzle):
         logger.info("Writing puzzle input to file")
         puzzle.input_path.parent.mkdir(exist_ok=True)
         puzzle.input_path.write_text(puzzle_input)
+
+    if page is not None:
+        write_examples(puzzle, page)
 
     if page is not None and puzzle_title is not None:
         logger.info("Writing README")

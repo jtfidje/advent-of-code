@@ -270,6 +270,22 @@ def parse_title(page: str) -> str:
     return html.unescape(res[1])
 
 
+def parse_example(page: str) -> str | None:
+    """The first code block in part 1's description, which is usually its example
+
+    Part 2's description is left alone: it mostly reuses this example, and its
+    code blocks are often annotated drawings of it rather than an input.
+    """
+    article = re.search(r'<article class="day-desc">(.*?)</article>', page, re.DOTALL)
+    if article is None:
+        return None
+    block = re.search(r"<pre><code>(.*?)</code></pre>", article[1], re.DOTALL)
+    if block is None:
+        return None
+    # Highlights like <em>...</em> are styling only
+    return html.unescape(re.sub(r"<[^>]+>", "", block[1]))
+
+
 def count_answers(page: str) -> int:
     """Stars earned for a puzzle: its page shows the answer of each solved part"""
     return page.count("Your puzzle answer was")

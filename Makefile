@@ -12,7 +12,7 @@ clean:
 
 lint:
 	uv run ruff check src puzzles tests conftest.py
-	uv run ty check src puzzles
+	uv run ty check src puzzles conftest.py
 
 format:
 	uv run ruff format src puzzles tests conftest.py

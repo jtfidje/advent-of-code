@@ -28,6 +28,7 @@ Stars are from AoC, kept in `puzzles/stars.json`.
 | [2](puzzles/year2026/day02) | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ★★ |
 | [3](puzzles/year2026/day03) | [Foggy Forest](https://adventofcode.com/2026/day/3) | ★ |
 | [4](puzzles/year2026/day04) | [Perilous Pier](https://adventofcode.com/2026/day/4) | ★ |
+| [5](puzzles/year2026/day05) | [Rhythmic Factory](https://adventofcode.com/2026/day/5) |  |
 
 ## 2025
 
